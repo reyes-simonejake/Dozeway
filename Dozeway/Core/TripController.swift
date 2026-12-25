@@ -47,6 +47,14 @@ final class TripController {
 
     // MARK: - Actions
 
+    /// Asks for location, then alarms. Returns what is missing.
+    @discardableResult
+    func requestPermissions() async -> Problem? {
+        guard await tracker.requestPermission() else { return .locationDenied }
+        guard await alarms.requestPermission() else { return .alarmDenied }
+        return nil
+    }
+
     func start(_ trip: Trip) async {
         guard active == nil, !isStarting else { return }
         isStarting = true
@@ -54,8 +62,8 @@ final class TripController {
         latest = nil
         defer { isStarting = false }
 
-        guard await tracker.requestPermission() else { return problem = .locationDenied }
-        guard await alarms.requestPermission() else { return problem = .alarmDenied }
+        problem = await requestPermissions()
+        guard problem == nil else { return }
 
         tracker.start()
         problem = await begin(trip)
@@ -98,7 +106,12 @@ final class TripController {
             alarms.cancel(id: id) // The trip ended while the alarm was being set.
             return
         }
-        active = ActiveTrip(trip: current.trip, phase: new.phase, nextAlarm: .init(id: id, date: new.date))
+        active = ActiveTrip(
+            trip: current.trip,
+            phase: new.phase,
+            nextAlarm: .init(id: id, date: new.date),
+            startDistance: current.startDistance
+        )
         save()
         problem = nil
         // Only now is it safe to drop the old alarm. One that is already ringing stays.
@@ -120,8 +133,9 @@ final class TripController {
         } catch {
             return .alarmFailed
         }
-        active = ActiveTrip(trip: trip, phase: .riding, nextAlarm: first)
-        distanceLeft = trip.distance(from: location)
+        let distance = trip.distance(from: location)
+        active = ActiveTrip(trip: trip, phase: .riding, nextAlarm: first, startDistance: distance)
+        distanceLeft = distance
         save()
         follow()
         return nil

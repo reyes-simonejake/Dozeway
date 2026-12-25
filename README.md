@@ -26,4 +26,4 @@ To run on a real iPhone, set `DEVELOPMENT_TEAM` in `project.yml`.
 - [x] Low battery warning before starting
 - [ ] Five real commutes without a missed alarm
 
-After that: wake-up challenge, saved places, final design.
+Also built: wake-up challenge (four numbers in order), saved places, a welcome screen that explains the app, and the app icon.

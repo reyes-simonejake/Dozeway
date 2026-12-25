@@ -4,6 +4,8 @@ import SwiftUI
 /// Choose a stop and how early to wake up, then start.
 struct PlanTripView: View {
     let controller: TripController
+    let store: PlaceStore
+    let alarmIsOff: Bool
 
     @State private var stop = Stop.preset
     @State private var wakeDistance: CLLocationDistance = 1_000
@@ -12,6 +14,10 @@ struct PlanTripView: View {
     @State private var query = ""
     @State private var results: [Stop] = []
     @State private var searchMessage: String?
+    @State private var isShowingHelp = false
+    @State private var isShowingPlaces = false
+    @State private var isNaming = false
+    @State private var newName = ""
 
     var body: some View {
         NavigationStack {
@@ -19,6 +25,23 @@ struct PlanTripView: View {
                 .safeAreaInset(edge: .bottom) { panel }
                 .navigationTitle("Dozeway")
                 .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("How it works", systemImage: "questionmark") { isShowingHelp = true }
+                            .tint(.primary)
+                    }
+                }
+                .sheet(isPresented: $isShowingHelp) {
+                    WelcomeView(isFirstTime: false) { isShowingHelp = false }
+                }
+                .sheet(isPresented: $isShowingPlaces) { SavedPlacesView(store: store, choose: choose) }
+                .alert("Save this stop", isPresented: $isNaming) {
+                    TextField("Name", text: $newName)
+                    Button("Save", action: save)
+                    Button("Cancel", role: .cancel) {}
+                } message: {
+                    Text("Give it a short name, such as Home or Work. It stays on this iPhone.")
+                }
                 .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Where do you get off?")
                 .searchSuggestions { suggestions }
                 .onSubmit(of: .search) { Task { await search() } }
@@ -40,10 +63,12 @@ struct PlanTripView: View {
                         .stroke(Color.accentColor, lineWidth: 2)
                 }
             }
+            .tint(.black) // The user's own dot, unlike the amber stop.
+            .mapStyle(.standard(emphasis: .muted))
             .onMapCameraChange { region = $0.region }
             .onTapGesture { point in
                 guard let coordinate = proxy.convert(point, from: .local) else { return }
-                stop = Stop(name: "Chosen spot", detail: nil, coordinate: coordinate)
+                Task { await chooseSpot(coordinate) }
             }
         }
     }
@@ -65,61 +90,59 @@ struct PlanTripView: View {
         }
     }
 
+    /// Scrolls only when very large text does not fit.
     private var panel: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            if let stop {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(stop.name).font(.title2.bold())
-                    Text("Rings when you enter the circle, even on silent. If the location is lost, a backup alarm rings, probably early.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                Picker("Wake me before my stop", selection: $wakeDistance) {
-                    Text("500 m").tag(500.0)
-                    Text("1 km").tag(1_000.0)
-                    Text("2 km").tag(2_000.0)
-                    Text("5 km").tag(5_000.0)
-                }
-                .pickerStyle(.segmented)
-                if let problem = controller.problem { ProblemText(problem: problem) }
-                if let battery = lowBattery {
-                    Text("Battery is at \(battery)%. Dozeway cannot wake you if your iPhone switches off.")
-                        .font(.footnote.bold())
-                }
-                Button {
-                    Task { await controller.start(stop.trip(wakeDistance: wakeDistance)) }
-                } label: {
-                    Text(controller.isStarting ? "Finding you…" : "Start trip")
-                        .font(.title3.bold())
-                        .foregroundStyle(.black)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(controller.isStarting)
-            } else {
-                Text("Sleep on your commute.").font(.title2.bold())
-                Text("Search for your stop or tap it on the map. Dozeway rings before you get there.")
-                    .foregroundStyle(.secondary)
-            }
+        ViewThatFits(in: .vertical) {
+            panelContent
+            ScrollView { panelContent }
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(.background)
+        .background(Color(.secondarySystemGroupedBackground))
     }
 
-    private var lowBattery: Int? {
-        UIDevice.current.isBatteryMonitoringEnabled = true
-        let level = UIDevice.current.batteryLevel
-        guard level >= 0, level < 0.2, UIDevice.current.batteryState == .unplugged else { return nil }
-        return Int((level * 100).rounded())
+    private var panelContent: some View {
+        Group {
+            if let stop {
+                TripPanel(
+                    stop: stop, isSaved: isSaved(stop), controller: controller, wakeDistance: $wakeDistance
+                ) {
+                    newName = stop.name
+                    isNaming = true
+                }
+            } else {
+                ChooseStopPanel(places: store.places, alarmIsOff: alarmIsOff, choose: choose) { isShowingPlaces = true }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
+    }
+
+    private func isSaved(_ stop: Stop) -> Bool {
+        store.places.contains { $0.latitude == stop.coordinate.latitude && $0.longitude == stop.coordinate.longitude }
+    }
+
+    private func save() {
+        guard let stop else { return }
+        store.save(name: newName, latitude: stop.coordinate.latitude, longitude: stop.coordinate.longitude)
+        if let place = store.places.first(where: { $0.latitude == stop.coordinate.latitude }) {
+            self.stop = Stop(name: place.name, detail: stop.detail, coordinate: stop.coordinate)
+        }
+    }
+
+    /// Shows the spot at once, then its street or station when that is found.
+    private func chooseSpot(_ coordinate: CLLocationCoordinate2D) async {
+        let spot = Stop(name: "Chosen spot", detail: nil, coordinate: coordinate)
+        stop = spot
+        let location = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
+        guard let item = try? await MKReverseGeocodingRequest(location: location)?.mapItems.first,
+              let name = item.name, stop?.id == spot.id else { return }
+        stop = Stop(name: name, detail: item.address?.shortAddress, coordinate: coordinate)
     }
 
     private func choose(_ result: Stop) {
         stop = result
         query = ""
         camera = .region(MKCoordinateRegion(
-            center: result.coordinate, latitudinalMeters: 12_000, longitudinalMeters: 12_000
+            center: result.coordinate, latitudinalMeters: 6_000, longitudinalMeters: 6_000
         ))
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }

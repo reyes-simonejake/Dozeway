@@ -30,7 +30,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         # Keeps tracking a trip the user started while the phone is locked.
         UIBackgroundModes: [location]
-        NSLocationWhenInUseUsageDescription: "Dozeway follows your trip after you tap Start, so it can wake you before your stop."
+        NSLocationWhenInUseUsageDescription: "Dozeway shows where you are on the map, and follows your trip after you tap Start so it can wake you before your stop."
         NSAlarmKitUsageDescription: "Dozeway sets an alarm that rings before your stop, even when your iPhone is on silent."
     settings:
       base:

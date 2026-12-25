@@ -13,11 +13,12 @@ final class FullTripTests: XCTestCase {
         continueAfterFailure = false
         let app = XCUIApplication()
         app.launchEnvironment["DOZEWAY_TEST_STOP"] = "14.5,121.0"
+        app.launchArguments = ["-hasSeenWelcome", "YES"]
         move(latitude: 14.6)
         app.launch()
 
         // A trip left over from an earlier run.
-        if app.buttons["I'm awake"].exists { app.buttons["I'm awake"].tap() }
+        if app.staticTexts["Wake up"].exists { solveNumbers(app) }
 
         move(latitude: 14.6)
         app.buttons["Start trip"].tap()
@@ -40,12 +41,16 @@ final class FullTripTests: XCTestCase {
         move(latitude: 14.505)
         Thread.sleep(forTimeInterval: 10)
         app.activate()
-        XCTAssert(app.buttons["I'm awake"].waitForExistence(timeout: 10), "It did not ring inside the circle")
+        XCTAssert(app.staticTexts["Wake up"].waitForExistence(timeout: 10), "It did not ring inside the circle")
         keepPicture("2 ringing")
 
-        app.buttons["I'm awake"].tap()
+        solveNumbers(app)
         XCTAssert(app.buttons["Start trip"].waitForExistence(timeout: 10))
         keepPicture("3 planning")
+
+        app.terminate()
+        app.launch()
+        XCTAssert(app.buttons["Start trip"].waitForExistence(timeout: 10), "A finished trip came back")
     }
 
     /// The iOS 27 simulator refuses alarms without showing the prompt, so take the way a user would after refusing.
@@ -64,6 +69,12 @@ final class FullTripTests: XCTestCase {
         app.activate()
         move(latitude: 14.6)
         app.buttons["Start trip"].tap()
+    }
+
+    @MainActor private func solveNumbers(_ app: XCUIApplication) {
+        let keys = app.buttons.matching(NSPredicate(format: "label MATCHES '[0-9]{2}'"))
+        XCTAssertEqual(keys.count, 4)
+        for number in keys.allElementsBoundByIndex.map(\.label).sorted() { app.buttons[number].tap() }
     }
 
     @MainActor private func open(_ label: String, in settings: XCUIApplication) {

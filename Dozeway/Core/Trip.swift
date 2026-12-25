@@ -30,4 +30,6 @@ struct ActiveTrip: Codable, Equatable {
     let trip: Trip
     var phase: Phase
     var nextAlarm: ScheduledAlarm
+    /// How far away the stop was at the start, to show progress.
+    var startDistance: CLLocationDistance?
 }
