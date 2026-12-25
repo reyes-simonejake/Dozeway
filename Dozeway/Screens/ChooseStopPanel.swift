@@ -34,7 +34,7 @@ private struct PlaceButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.title3.width(.condensed).bold())
-            .foregroundStyle(Color.accentColor)
+            .foregroundStyle(Color.amber)
             .padding(.horizontal)
             .frame(minHeight: 44)
             .background(.black, in: .rect(cornerRadius: 12))

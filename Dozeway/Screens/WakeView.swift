@@ -42,7 +42,7 @@ struct WakeView: View {
         // Keeps the keys within reach of a thumb.
         .defaultScrollAnchor(.bottom)
         .foregroundStyle(.black)
-        .background(Color.accentColor)
+        .background(Color.amber)
         .preferredColorScheme(.light)
         .sensoryFeedback(.error, trigger: mistakes)
         .sensoryFeedback(.selection, trigger: challenge.tapped.count)
@@ -78,7 +78,7 @@ private struct NumberKey: View {
             Text(number, format: .number)
                 .font(.largeTitle.width(.condensed))
                 .fontWeight(.heavy)
-                .foregroundStyle(isDone ? .black : Color.accentColor)
+                .foregroundStyle(isDone ? .black : Color.amber)
                 .frame(maxWidth: .infinity, minHeight: 104)
                 .background(isDone ? .clear : .black, in: .rect(cornerRadius: 12))
                 .overlay { RoundedRectangle(cornerRadius: 12).stroke(.black, lineWidth: 2) }

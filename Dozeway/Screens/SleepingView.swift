@@ -19,7 +19,7 @@ struct SleepingView: View {
                     Text(active.trip.name)
                         .font(.largeTitle.width(.condensed))
                         .fontWeight(.heavy)
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(Color.amber)
                     RouteLine(progress: progress, wakePoint: wakePoint)
                     if let left = controller.distanceLeft {
                         Text("\(left.roadDistance) to go")
@@ -72,6 +72,8 @@ struct SleepingView: View {
 extension Double {
     /// Metres, as people read them on the road.
     var roadDistance: String {
-        Measurement(value: self, unit: UnitLength.meters).formatted(.measurement(width: .abbreviated, usage: .road))
+        Measurement(value: self, unit: UnitLength.meters).formatted(
+            .measurement(width: .abbreviated, usage: .road, numberFormatStyle: .number.precision(.significantDigits(1...3)))
+        )
     }
 }

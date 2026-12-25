@@ -10,7 +10,7 @@ struct DestinationBoard: View {
             Text(name)
                 .font(.largeTitle.width(.condensed))
                 .fontWeight(.heavy)
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(Color.amber)
                 .lineLimit(2)
                 .minimumScaleFactor(0.6)
             if let detail {

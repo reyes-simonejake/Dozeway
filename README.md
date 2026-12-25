@@ -11,7 +11,7 @@ Test version. You can choose a stop, start a trip and have an alarm set for it. 
 Needs Xcode 26 or later and XcodeGen (`brew install xcodegen`). The app runs on iOS 26 or later.
 
 - `make open`: generate the project and open it in Xcode
-- `make trip`: drive a whole simulated trip in the simulator
+- `make trip`: drive whole simulated trips, search and saved places in the simulator (needs a network connection)
 - `make lint`: check code style (`brew install swiftlint`)
 - `make test`: build and run the tests (`SIMULATOR="iPhone Air"` picks another simulator)
 

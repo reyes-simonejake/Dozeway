@@ -9,7 +9,7 @@ struct MainButtonStyle: ButtonStyle {
             .font(.title3.bold())
             .foregroundStyle(.black)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(Color.accentColor, in: .rect(cornerRadius: 12))
+            .background(Color.amber, in: .rect(cornerRadius: 12))
             .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.5)
     }
 }
