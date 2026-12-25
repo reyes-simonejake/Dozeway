@@ -3,7 +3,7 @@ import Testing
 @testable import Dozeway
 
 struct TripTests {
-    private let trip = Trip(destination: CLLocation(latitude: 14.5, longitude: 121), wakeDistance: 1_000)
+    private let trip = testTrip
 
     @Test func staysQuietFarFromTheStop() {
         // About 2.2 km north of the stop.
