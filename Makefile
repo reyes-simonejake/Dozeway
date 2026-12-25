@@ -2,7 +2,7 @@ SIMULATOR ?= iPhone 17
 XCODEBUILD = xcodebuild -project Dozeway.xcodeproj -scheme Dozeway \
 	-destination 'platform=iOS Simulator,name=$(SIMULATOR)' -derivedDataPath DerivedData
 
-.PHONY: project open build test lint
+.PHONY: project open build test trip lint
 
 project:
 	xcodegen generate
@@ -16,5 +16,8 @@ build: project
 test: project
 	$(XCODEBUILD) test
 
+trip: project
+	$(subst -scheme Dozeway,-scheme FullTrip,$(XCODEBUILD)) test
+
 lint:
-	swiftlint lint --strict Dozeway DozewayTests
+	swiftlint lint --strict Dozeway DozewayTests DozewayUITests

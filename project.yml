@@ -36,6 +36,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.simonejakereyes.dozeway
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         CODE_SIGN_STYLE: Automatic
         # Set your team here to run on a real iPhone; choosing it in Xcode is lost on `make project`.
         DEVELOPMENT_TEAM: ""
@@ -51,6 +52,17 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.simonejakereyes.dozeway.tests
         GENERATE_INFOPLIST_FILE: YES
 
+  DozewayUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [DozewayUITests]
+    dependencies:
+      - target: Dozeway
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.simonejakereyes.dozeway.uitests
+        GENERATE_INFOPLIST_FILE: YES
+
 schemes:
   Dozeway:
     build:
@@ -59,3 +71,11 @@ schemes:
         DozewayTests: [test]
     test:
       targets: [DozewayTests]
+  # Separate, because it drives a whole trip and takes about two minutes.
+  FullTrip:
+    build:
+      targets:
+        Dozeway: all
+        DozewayUITests: [test]
+    test:
+      targets: [DozewayUITests]
