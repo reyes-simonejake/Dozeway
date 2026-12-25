@@ -1,0 +1,61 @@
+# XcodeGen spec: the source of truth for Dozeway.xcodeproj (generated, not committed).
+# Run `make project` after adding or removing files, or changing settings here.
+name: Dozeway
+
+options:
+  bundleIdPrefix: com.simonejakereyes
+  deploymentTarget:
+    iOS: "26.0" # AlarmKit, which rings through silent mode, needs iOS 26
+  createIntermediateGroups: true
+
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "6.0"
+    TARGETED_DEVICE_FAMILY: "1" # iPhone only
+
+targets:
+  Dozeway:
+    type: application
+    platform: iOS
+    sources: [Dozeway]
+    info:
+      path: Dozeway/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Dozeway
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # Keeps tracking a trip the user started while the phone is locked.
+        UIBackgroundModes: [location]
+        NSLocationWhenInUseUsageDescription: "Dozeway follows your trip after you tap Start, so it can wake you before your stop."
+        NSAlarmKitUsageDescription: "Dozeway sets an alarm that rings before your stop, even when your iPhone is on silent."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.simonejakereyes.dozeway
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        # Set your team here to run on a real iPhone; choosing it in Xcode is lost on `make project`.
+        DEVELOPMENT_TEAM: ""
+
+  DozewayTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [DozewayTests]
+    dependencies:
+      - target: Dozeway
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.simonejakereyes.dozeway.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Dozeway:
+    build:
+      targets:
+        Dozeway: all
+        DozewayTests: [test]
+    test:
+      targets: [DozewayTests]
