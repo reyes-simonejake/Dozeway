@@ -11,6 +11,7 @@ Project setup only. The app opens to a map; it cannot track a trip or ring an al
 Needs Xcode 26 or later and XcodeGen (`brew install xcodegen`). The app runs on iOS 26 or later.
 
 - `make open`: generate the project and open it in Xcode
+- `make lint`: check code style (`brew install swiftlint`)
 - `make test`: build and run the tests (`SIMULATOR="iPhone Air"` picks another simulator)
 
 To run on a real iPhone, set `DEVELOPMENT_TEAM` in `project.yml`.
